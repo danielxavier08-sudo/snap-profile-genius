@@ -10,48 +10,37 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.17"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
-      admins: {
-        Row: { criado_em: string; email: string }
-        Insert: { criado_em?: string; email: string }
-        Update: { criado_em?: string; email?: string }
-        Relationships: []
-      }
-      eventos: {
-        Row: { criado_em: string; id: number; tipo: string; user_id: string | null; visitante: string | null }
-        Insert: { criado_em?: string; id?: number; tipo: string; user_id?: string | null; visitante?: string | null }
-        Update: { criado_em?: string; id?: number; tipo?: string; user_id?: string | null; visitante?: string | null }
-        Relationships: []
-      }
       medicoes: {
         Row: {
           created_at: string
-          dados: Json
+          dados: NonNullable<Json>
           id: string
           medido_em: string
           observacoes: string | null
-          recomendacoes: Json
+          recomendacoes: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           id?: string
           medido_em?: string
           observacoes?: string | null
-          recomendacoes?: Json
+          recomendacoes?: NonNullable<Json>
           user_id: string
         }
         Update: {
           created_at?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           id?: string
           medido_em?: string
           observacoes?: string | null
-          recomendacoes?: Json
+          recomendacoes?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -67,6 +56,7 @@ export type Database = {
           sexo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           altura?: number | null
           cadencia?: string
@@ -94,22 +84,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_listar_usuarios: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          cadastrado_em: string
-          email: string
-          email_confirmado: boolean
-          id: string
-          ultimo_acesso: string | null
-        }[]
-      }
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
-      admin_eventos_por_dia: {
-        Args: { dias?: number }
-        Returns: { dia: string; tipo: string; total: number; visitantes: number }[]
-      }
-      admin_visitantes_unicos: { Args: { dias?: number }; Returns: number }
+      [_ in never]: never
     }
     Enums: {
       [_ in never]: never
