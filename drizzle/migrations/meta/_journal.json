@@ -15,6 +15,13 @@
       "when": 1796166930746,
       "tag": "0001_admin_e_eventos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796167414991,
+      "tag": "0002_aplicar_pendentes",
+      "breakpoints": true
     }
   ]
 }
