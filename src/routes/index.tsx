@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, CheckCircle2, ChevronRight, ClipboardPenLine, Printer, UserRound } from "lucide-react";
+import { Camera, CheckCircle2, ChevronRight, ClipboardPenLine, Loader2, Printer, UserRound } from "lucide-react";
 import { Cabecalho } from "@/components/Cabecalho";
 import { ResumoImpressao } from "@/components/ResumoImpressao";
 import { useSessao } from "@/hooks/useSessao";
@@ -176,10 +176,14 @@ function Index() {
           <button
             type="button"
             onClick={() => inputFoto.current?.click()}
-            className="group flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-primary/30 bg-secondary/70 p-4 text-left transition-colors hover:border-primary hover:bg-secondary"
+            disabled={lendo}
+            aria-busy={lendo}
+            className="group disabled:cursor-wait disabled:opacity-80 flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-primary/30 bg-secondary/70 p-4 text-left transition-colors hover:border-primary hover:bg-secondary"
           >
             <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-surface text-primary shadow-sm">
-              {previa ? (
+              {lendo ? (
+                <Loader2 size={22} className="animate-spin" aria-hidden="true" />
+              ) : previa ? (
                 <img src={previa} alt="Relatório enviado" className="h-full w-full object-cover" />
               ) : (
                 <Camera size={22} aria-hidden="true" />
@@ -187,10 +191,10 @@ function Index() {
             </div>
             <div className="min-w-0">
               <div className="text-[14px] font-semibold">
-                {lendo ? "Lendo o relatório…" : previa ? "Foto do relatório enviada" : "Enviar foto do relatório"}
+                {lendo ? "Lendo a foto…" : previa ? "Foto lida · enviar outra" : "Enviar foto do relatório"}
               </div>
               <div className="text-[12px] text-muted-foreground">
-                {lendo ? "extraindo os valores para os campos abaixo" : "os valores são lidos e preenchidos automaticamente"}
+                {lendo ? "extraindo os valores, pode levar alguns segundos" : "os valores são lidos e preenchidos automaticamente"}
               </div>
             </div>
             <ChevronRight className="ml-auto shrink-0 text-primary" size={20} aria-hidden="true" />
@@ -208,7 +212,11 @@ function Index() {
               }
             }}
           />
-          {erro ? <p className="mt-2 text-[12px] text-danger">{erro}</p> : null}
+          {erro ? (
+            <p className="mt-2 rounded-lg bg-danger/5 p-2.5 text-[12px] text-danger" role="alert">
+              {erro}
+            </p>
+          ) : null}
 
           <div className="mt-6">
             <div className="mb-3 flex items-center gap-2 text-[12px] font-semibold text-primary">
@@ -520,8 +528,11 @@ function Index() {
                       type="button"
                       onClick={salvarNoHistorico}
                       disabled={statusSalvar === "salvando"}
-                      className="mt-3 h-12 w-full rounded-xl bg-primary font-display text-base tracking-wide text-primary-foreground disabled:opacity-60"
+                      className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-display text-base tracking-wide text-primary-foreground disabled:opacity-60"
                     >
+                      {statusSalvar === "salvando" ? (
+                        <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                      ) : null}
                       {statusSalvar === "salvando"
                         ? "Salvando…"
                         : statusSalvar === "ok"

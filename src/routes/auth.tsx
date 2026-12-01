@@ -24,6 +24,23 @@ export const Route = createFileRoute("/auth")({
   component: Auth,
 });
 
+// Mensagens do Supabase Auth chegam em inglês; traduz as mais comuns.
+function traduzirErro(e: unknown): string {
+  const msg = e instanceof Error ? e.message : "";
+  const m = msg.toLowerCase();
+  if (m.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
+  if (m.includes("email not confirmed")) return "Confirme seu e-mail pelo link que enviamos antes de entrar.";
+  if (m.includes("user already registered") || m.includes("already been registered"))
+    return "Este e-mail já tem conta. Use “Já tenho conta” para entrar.";
+  if (m.includes("weak") || m.includes("easy to guess") || m.includes("pwned"))
+    return "Essa senha é fraca ou já apareceu em vazamentos. Escolha outra com letras, números e símbolos.";
+  if (m.includes("password should be at least")) return "A senha precisa ter pelo menos 6 caracteres.";
+  if (m.includes("unable to validate email") || m.includes("invalid email")) return "E-mail inválido.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Muitas tentativas seguidas. Aguarde um pouco e tente de novo.";
+  if (m.includes("failed to fetch") || m.includes("network")) return "Sem conexão com o servidor. Verifique a internet.";
+  return msg || "Não foi possível continuar.";
+}
+
 function Auth() {
   const navigate = useNavigate();
   const [modo, setModo] = useState<"entrar" | "criar">("entrar");
@@ -58,7 +75,7 @@ function Auth() {
         navigate({ to: "/historico" });
       }
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não foi possível continuar.");
+      setErro(traduzirErro(e));
     } finally {
       setEnviando(false);
     }
