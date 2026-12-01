@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useSessao } from "@/hooks/useSessao";
 import { History, LogIn } from "lucide-react";
-import logoAsset from "@/assets/farmacia-sempre-bem-logo.png.asset.json";
+const logoUrl = "/farmacia-sempre-bem-logo.png";
 
 export function Cabecalho({ direita }: { direita?: string }) {
   const { usuario } = useSessao();
@@ -11,7 +11,7 @@ export function Cabecalho({ direita }: { direita?: string }) {
       <div className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-sm">
         <div className="mx-auto flex h-24 max-w-[720px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link to="/" className="flex min-w-0 items-center" aria-label="Início — Farmácia Sempre Bem">
-            <img src={logoAsset.url} alt="Farmácia Sempre Bem — sua saúde sempre em primeiro lugar" className="h-[76px] w-[230px] max-w-[62vw] object-contain object-left" />
+            <img src={logoUrl} alt="Farmácia Sempre Bem — sua saúde sempre em primeiro lugar" className="h-[76px] w-[230px] max-w-[62vw] object-contain object-left" />
           </Link>
           <div className="flex items-center gap-3">
             {direita ? (

@@ -13,17 +13,15 @@ export const lerRelatorio = createServerFn({ method: "POST" })
     return data;
   })
   .handler(async ({ data }): Promise<Partial<Record<keyof Perfil, number | null>>> => {
-    const apiKey = process.env["LOVABLE_API_KEY"];
+    const apiKey = process.env["GEMINI_API_KEY"];
     if (!apiKey) throw new Error("AI indisponível");
 
-    const resposta = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3.8-flash",
+    // Google Gemini (API compatível com OpenAI). Se um modelo estiver sobrecarregado
+    // (429/503) ou indisponível, tenta o próximo da lista.
+    const MODELOS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-flash-lite-latest"];
+    const corpo = (model: string) =>
+      JSON.stringify({
+        model,
         messages: [
           {
             role: "system",
@@ -45,11 +43,24 @@ export const lerRelatorio = createServerFn({ method: "POST" })
             ],
           },
         ],
-      }),
-    });
+      });
 
-    if (!resposta.ok) {
-      console.error("AI gateway error", resposta.status, await resposta.text());
+    let resposta: Response | null = null;
+    for (const modelo of MODELOS) {
+      resposta = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: corpo(modelo),
+      });
+      if (resposta.ok) break;
+      console.error("Gemini error", modelo, resposta.status, await resposta.text());
+      if (![404, 429, 500, 503].includes(resposta.status)) break;
+    }
+
+    if (!resposta?.ok) {
       throw new Error("Não foi possível ler o relatório");
     }
 
