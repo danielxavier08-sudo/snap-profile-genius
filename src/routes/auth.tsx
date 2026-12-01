@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Cabecalho } from "@/components/Cabecalho";
-import { useSessao } from "@/hooks/useSessao";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -42,39 +41,6 @@ function traduzirErro(e: unknown): string {
   return msg || "Não foi possível continuar.";
 }
 
-// O Supabase só aceita o retorno do OAuth para URLs cadastradas em
-// "Redirect URLs". Voltamos para /auth no mesmo endereço em que o app está
-// rodando (localhost no dev, .workers.dev em produção); esta página detecta a
-// sessão criada e segue para o histórico.
-function urlDeRetorno() {
-  return `${window.location.origin}/auth`;
-}
-
-async function googleHabilitado(): Promise<boolean | null> {
-  const url = import.meta.env["VITE_SUPABASE_URL"];
-  const chave = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !chave) return null;
-  try {
-    const r = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: chave } });
-    if (!r.ok) return null;
-    const json = (await r.json()) as { external?: Record<string, boolean> };
-    return Boolean(json.external?.["google"]);
-  } catch {
-    return null;
-  }
-}
-
-function GoogleIcone() {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z" />
-      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z" />
-      <path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z" />
-      <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z" />
-    </svg>
-  );
-}
-
 function Auth() {
   const navigate = useNavigate();
   const [modo, setModo] = useState<"entrar" | "criar">("entrar");
@@ -84,52 +50,6 @@ function Auth() {
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const [indoGoogle, setIndoGoogle] = useState(false);
-  const { usuario } = useSessao();
-
-  // Retorno do Google: o cliente Supabase lê o token da URL e cria a sessão;
-  // assim que ela existir, segue para o histórico.
-  useEffect(() => {
-    if (usuario) navigate({ to: "/historico", replace: true });
-  }, [usuario, navigate]);
-
-  // Se o Google devolveu um erro (ex.: o usuário cancelou), mostra a mensagem.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.hash.replace(/^#/, "") || window.location.search);
-    const descricao = params.get("error_description");
-    if (descricao) {
-      setErro(
-        params.get("error") === "access_denied"
-          ? "Login com Google cancelado."
-          : `Não foi possível entrar com o Google: ${descricao.replace(/\+/g, " ")}`,
-      );
-      window.history.replaceState(null, "", window.location.pathname);
-    }
-  }, []);
-
-  const entrarComGoogle = async () => {
-    setErro(null);
-    setAviso(null);
-    setIndoGoogle(true);
-    try {
-      // Evita mandar o usuário para uma página de erro do servidor enquanto o
-      // provedor Google ainda não foi habilitado no backend.
-      if ((await googleHabilitado()) === false) {
-        setAviso("O login com Google ainda não está disponível. Por enquanto, entre com e-mail e senha.");
-        setIndoGoogle(false);
-        return;
-      }
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: urlDeRetorno() },
-      });
-      if (error) throw error;
-      // O navegador vai para o Google; mantém o botão em "Abrindo o Google…".
-    } catch (e) {
-      setErro(traduzirErro(e));
-      setIndoGoogle(false);
-    }
-  };
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -226,22 +146,6 @@ function Auth() {
             {enviando ? "Aguarde…" : modo === "entrar" ? "Entrar" : "Criar conta"}
           </button>
         </form>
-
-        <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          ou
-          <span className="h-px flex-1 bg-border" />
-        </div>
-
-        <button
-          type="button"
-          onClick={() => void entrarComGoogle()}
-          disabled={indoGoogle || enviando}
-          className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-surface text-[14px] font-semibold text-foreground shadow-sm transition-colors hover:bg-secondary disabled:opacity-60"
-        >
-          <GoogleIcone />
-          {indoGoogle ? "Abrindo o Google…" : "Entrar com Google"}
-        </button>
 
         <button
           type="button"
