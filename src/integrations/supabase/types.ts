@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      admins: {
+        Row: {
+          criado_em: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          email: string
+        }
+        Update: {
+          criado_em?: string
+          email?: string
+        }
+        Relationships: []
+      }
+      eventos: {
+        Row: {
+          criado_em: string
+          id: number
+          tipo: string
+          user_id: string | null
+          visitante: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id?: number
+          tipo: string
+          user_id?: string | null
+          visitante?: string | null
+        }
+        Update: {
+          criado_em?: string
+          id?: number
+          tipo?: string
+          user_id?: string | null
+          visitante?: string | null
+        }
+        Relationships: []
+      }
       medicoes: {
         Row: {
           created_at: string
@@ -84,7 +125,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_eventos_por_dia: {
+        Args: { dias?: number }
+        Returns: {
+          dia: string
+          tipo: string
+          total: number
+          visitantes: number
+        }[]
+      }
+      admin_listar_usuarios: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cadastrado_em: string
+          email: string
+          email_confirmado: boolean
+          id: string
+          ultimo_acesso: string
+        }[]
+      }
+      admin_visitantes_unicos: { Args: { dias?: number }; Returns: number }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
