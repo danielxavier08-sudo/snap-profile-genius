@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Cabecalho } from "@/components/Cabecalho";
 import { GraficoEvolucao } from "@/components/GraficoEvolucao";
+import { ComparacaoDetalhada, ComparacaoResumo } from "@/components/ComparacaoMedicao";
+import { formatarValor, indicadores, valorDe } from "@/lib/indicadores";
 import { faixaDeIdade } from "@/lib/bioimpedancia";
 import {
   excluirMedicao,
@@ -34,15 +36,6 @@ export const Route = createFileRoute("/_authenticated/historico")({
   }),
   component: Historico,
 });
-
-const metricas: { key: string; label: string; unidade: string; melhor: "maior" | "menor" }[] = [
-  { key: "peso", label: "Peso", unidade: "kg", melhor: "menor" },
-  { key: "imc", label: "IMC", unidade: "", melhor: "menor" },
-  { key: "gorduraPerc", label: "Gordura (%)", unidade: "%", melhor: "menor" },
-  { key: "musculo", label: "Massa muscular", unidade: "kg", melhor: "maior" },
-  { key: "visceral", label: "Gordura visceral", unidade: "", melhor: "menor" },
-  { key: "agua", label: "Água corporal", unidade: "kg", melhor: "maior" },
-];
 
 function formatarData(iso: string) {
   return new Date(iso).toLocaleDateString("pt-BR", {
@@ -183,40 +176,12 @@ function Historico() {
           ) : null}
         </section>
 
-        {ultima && anterior ? (
+        {ultima ? (
           <section className="mt-8">
             <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
               Comparação com a medição anterior
             </div>
-            <div className="space-y-2">
-              {metricas.map((m) => {
-                const atual = (ultima.dados as unknown as Record<string, number | null>)[m.key];
-                const antes = (anterior.dados as unknown as Record<string, number | null>)[m.key];
-                if (atual === null || atual === undefined || antes === null || antes === undefined) {
-                  return null;
-                }
-                const delta = Number((atual - antes).toFixed(1));
-                const bom = m.melhor === "menor" ? delta < 0 : delta > 0;
-                return (
-                  <div
-                    key={m.key}
-                    className="flex items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5"
-                  >
-                    <span className="text-[12px] font-medium">{m.label}</span>
-                    <span className="ml-auto font-mono text-[11px] text-muted-foreground">
-                      {antes} → {atual} {m.unidade}
-                    </span>
-                    <span
-                      className={`shrink-0 font-mono text-[11px] ${
-                        delta === 0 ? "text-muted-foreground" : bom ? "text-primary" : "text-accent"
-                      }`}
-                    >
-                      {delta > 0 ? `+${delta}` : delta}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+            <ComparacaoDetalhada atual={ultima.dados} anterior={anterior?.dados ?? null} />
           </section>
         ) : null}
 
@@ -243,8 +208,8 @@ function Historico() {
             </div>
           ) : (
             <div className="space-y-3">
-              {lista.map((medicao) => {
-                const dados = medicao.dados as unknown as Record<string, number | null>;
+              {lista.map((medicao, indice) => {
+                const anteriorDaLista = lista[indice + 1];
                 return (
                   <div key={medicao.id} className="rounded-2xl border border-border bg-surface p-4">
                     <div className="flex items-center justify-between">
@@ -263,14 +228,17 @@ function Historico() {
                       </button>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-muted-foreground">
-                      {metricas.map((m) =>
-                        dados[m.key] === null || dados[m.key] === undefined ? null : (
+                      {indicadores.map((m) => {
+                        const valor = valorDe(medicao.dados, m.key);
+                        return valor === null ? null : (
                           <span key={m.key}>
-                            {m.label}: {dados[m.key]}
-                            {m.unidade}
+                            {m.label}: {formatarValor(valor, m.unidade)}
                           </span>
-                        ),
-                      )}
+                        );
+                      })}
+                    </div>
+                    <div className="mt-2.5">
+                      <ComparacaoResumo atual={medicao.dados} anterior={anteriorDaLista?.dados ?? null} />
                     </div>
                     {medicao.recomendacoes?.length ? (
                       <div className="mt-3 flex flex-wrap gap-1.5">
