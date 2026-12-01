@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Cabecalho } from "@/components/Cabecalho";
+import { GraficoEvolucao } from "@/components/GraficoEvolucao";
 import { faixaDeIdade } from "@/lib/bioimpedancia";
 import {
   excluirMedicao,
@@ -218,6 +219,8 @@ function Historico() {
             </div>
           </section>
         ) : null}
+
+        {lista.length > 0 ? <GraficoEvolucao medicoes={lista} /> : null}
 
         <section className="mt-8">
           <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
