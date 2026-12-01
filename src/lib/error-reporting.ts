@@ -1,21 +1,23 @@
-type LovableErrorOptions = {
+type RuntimeErrorOptions = {
   mechanism?: "manual" | "onerror" | "unhandledrejection" | "react_error_boundary";
   handled?: boolean;
   severity?: "error" | "warning" | "info";
 };
 
-type LovableEvents = {
+type EditorEvents = {
   track?: (event: string, properties?: Record<string, unknown>) => string | null;
   captureException?: (
     error: unknown,
     context?: Record<string, unknown>,
-    options?: LovableErrorOptions,
+    options?: RuntimeErrorOptions,
   ) => void;
 };
 
 declare global {
   interface Window {
-    __lovableEvents?: LovableEvents;
+    // Present only when the app is running inside the preview editor; always
+    // undefined in a normal deploy, so every call below is a safe no-op there.
+    __lovableEvents?: EditorEvents;
     __lovableReportRuntimeError?: (payload: {
       message: string;
       stack?: string;
@@ -24,7 +26,7 @@ declare global {
   }
 }
 
-export function reportLovableError(error: unknown, context: Record<string, unknown> = {}) {
+export function reportRuntimeError(error: unknown, context: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
   window.__lovableEvents?.captureException?.(
     error,
@@ -39,9 +41,9 @@ export function reportLovableError(error: unknown, context: Record<string, unkno
       severity: "error",
     },
   );
-  // Prod React does not rethrow boundary-caught errors to window.onerror, so the
-  // editor's telemetry never sees them. Forward to lovable.js's reporting hook,
-  // which is present only inside the editor preview.
+  // Prod React does not rethrow boundary-caught errors to window.onerror, so
+  // the preview editor's telemetry never sees them. Forward to its reporting
+  // hook, which only exists inside that preview.
   // Loaders and server fns commonly throw a raw Response; String(it) is the
   // opaque "[object Response]", so pull out the status and URL instead.
   const message =
@@ -56,4 +58,6 @@ export function reportLovableError(error: unknown, context: Record<string, unkno
     ...(stack !== undefined && { stack }),
     filename: window.location.pathname,
   });
+  // Always log locally too, so errors are visible outside the preview editor.
+  console.error("[error-reporting]", message, context);
 }

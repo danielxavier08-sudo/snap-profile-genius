@@ -20,6 +20,14 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Environment secrets (never commit real values — see .env.example)
+.env
+.env.*
+!.env.example
+
+# Editor project metadata (not needed to build or run the app)
+.lovable/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

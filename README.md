@@ -1,28 +1,57 @@
-# Growth Tracker
+# Recomendador Sempre Bem
 
-https://screenshot-magic-516.lovable.app
+Sistema web para apoiar o atendimento de bioimpedância na Farmácia Sempre Bem.
+O atendente registra os dados do exame (peso, massa muscular, gordura, IMC,
+água corporal etc.), junto com idade e sexo do cliente — digitando os valores
+ou enviando uma foto do relatório — e o sistema calcula os indicadores,
+sugere até 6 suplementos em ordem de prioridade e mantém o histórico de
+medições de cada cliente ao longo do tempo.
 
-Eu quero que você melhore o site que já criei eu quero que ele tenha recomendações personalizadas pela idade também, e outras o perfil deve ficar salvo para futuras medições e caso ele queira ficar fazendo toda semana ou todo mês
+## Funcionalidades
 
-This project was built with [Lovable](https://lovable.dev).
+- Login do atendente e acesso restrito aos próprios clientes cadastrados.
+- Cadastro e edição do perfil do cliente (nome, idade, sexo, altura, cadência
+  de acompanhamento).
+- Registro manual dos dados de bioimpedância ou extração automática a partir
+  de foto do relatório.
+- Cálculo de indicadores (IMC, idade corporal, gordura visceral etc.).
+- Recomendação de até 6 suplementos, priorizados por faixa etária e pelos
+  indicadores do cliente.
+- Histórico de medições, com exclusão de registros.
 
-**Live app**: https://snap-profile-genius.lovable.app
+## Stack
 
-## Build with Lovable
+- [TanStack Start](https://tanstack.com/start) (React) com rotas baseadas em
+  arquivos (`src/routes/`) e funções de servidor (`src/lib/*.functions.ts`).
+- [Supabase](https://supabase.com) para autenticação e persistência
+  (`src/integrations/supabase/`).
+- Camada de repositório (`src/lib/repositories/`) isolando o acesso ao banco
+  das funções de servidor.
+- Tailwind CSS + componentes Radix UI (`src/components/`).
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/cd3ec31a-14d6-44b9-a61a-e2eab768ac30).
+## Rodando localmente
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requer Node.js 20+ (ou [Bun](https://bun.sh)).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone <url-deste-repositório>
+cd snap-profile-genius
+cp .env.example .env   # preencha com as credenciais do seu projeto Supabase
+npm install             # ou: bun install
+npm run dev              # ou: bun dev
+```
+
+Scripts disponíveis: `dev`, `build`, `build:dev`, `preview`, `lint`, `format`.
+
+## Estrutura do projeto
+
+```
+src/
+  routes/                 páginas e pontos de entrada (file-based routing)
+  lib/                    regras de negócio e funções de servidor
+  lib/repositories/       acesso aos dados (padrão Repository)
+  integrations/supabase/  autenticação e cliente Supabase
+  components/             componentes de UI
+drizzle/                  schema e migrações do banco
+supabase/                 configuração do projeto Supabase
 ```
