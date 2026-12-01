@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Cabecalho } from "@/components/Cabecalho";
+import { registrarEvento } from "@/lib/eventos";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -64,6 +65,7 @@ function Auth() {
           options: { emailRedirectTo: window.location.origin, data: { nome } },
         });
         if (error) throw error;
+        void registrarEvento("cadastro");
         if (!data.session) {
           setAviso("Conta criada. Confirme o e-mail que enviamos para começar a salvar suas medições.");
           return;

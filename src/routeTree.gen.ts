@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminClienteUserIdRouteImport } from './routes/_authenticated/admin.cliente.$userId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,16 +35,31 @@ const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
   path: '/historico',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminClienteUserIdRoute =
+  AuthenticatedAdminClienteUserIdRouteImport.update({
+    id: '/admin/cliente/$userId',
+    path: '/admin/cliente/$userId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/historico': typeof AuthenticatedHistoricoRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/admin/cliente/$userId': typeof AuthenticatedAdminClienteUserIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/historico': typeof AuthenticatedHistoricoRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/admin/cliente/$userId': typeof AuthenticatedAdminClienteUserIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -50,14 +67,22 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/admin/cliente/$userId': typeof AuthenticatedAdminClienteUserIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/historico'
+  fullPaths: '/' | '/auth' | '/historico' | '/admin/' | '/admin/cliente/$userId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/historico'
+  to: '/' | '/auth' | '/historico' | '/admin' | '/admin/cliente/$userId'
   id:
-    '__root__' | '/' | '/_authenticated' | '/auth' | '/_authenticated/historico'
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/historico'
+    | '/_authenticated/admin/'
+    | '/_authenticated/admin/cliente/$userId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -96,15 +121,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHistoricoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/cliente/$userId': {
+      id: '/_authenticated/admin/cliente/$userId'
+      path: '/admin/cliente/$userId'
+      fullPath: '/admin/cliente/$userId'
+      preLoaderRoute: typeof AuthenticatedAdminClienteUserIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminClienteUserIdRoute: typeof AuthenticatedAdminClienteUserIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedAdminClienteUserIdRoute: AuthenticatedAdminClienteUserIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

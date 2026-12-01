@@ -8,6 +8,7 @@ import { Cabecalho } from "@/components/Cabecalho";
 import { GraficoEvolucao } from "@/components/GraficoEvolucao";
 import { ComparacaoDetalhada, ComparacaoResumo } from "@/components/ComparacaoMedicao";
 import { ResumoImpressao } from "@/components/ResumoImpressao";
+import { registrarEvento } from "@/lib/eventos";
 import { formatarValor, indicadores, valorDe } from "@/lib/indicadores";
 import { faixaDeIdade } from "@/lib/bioimpedancia";
 import {
@@ -300,7 +301,10 @@ function Historico() {
                       <div className="flex items-center gap-4">
                         <button
                           type="button"
-                          onClick={() => setParaImprimir(medicao.id)}
+                          onClick={() => {
+                            void registrarEvento("impressao");
+                            setParaImprimir(medicao.id);
+                          }}
                           className="font-mono text-[9px] uppercase tracking-[0.14em] text-primary"
                         >
                           Imprimir

@@ -14,6 +14,7 @@ import {
   type Perfil,
 } from "@/lib/bioimpedancia";
 import { lerRelatorio, obterPerfil, salvarMedicao } from "@/lib/medicoes.functions";
+import { registrarEvento } from "@/lib/eventos";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -105,6 +106,7 @@ function Index() {
         ? arquivo.type
         : "image/jpeg";
       const lidos = await ler({ data: { imagemBase64: btoa(binario), mimeType: mime } });
+      void registrarEvento("leitura_foto");
       setPerfil((atual) => {
         const proximo = { ...atual };
         for (const [chave, valor] of Object.entries(lidos)) {
@@ -304,6 +306,7 @@ function Index() {
           onClick={() => {
             setMostrar(true);
             setStatusSalvar("idle");
+            void registrarEvento("recomendacao");
             setTimeout(() => ancora.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
           }}
           className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[16px] font-bold text-primary-foreground shadow-md transition-colors hover:bg-accent active:translate-y-0.5"
@@ -507,7 +510,10 @@ function Index() {
             {!resultado.bloqueadoMenorIdade ? (
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => {
+                  void registrarEvento("impressao");
+                  window.print();
+                }}
                 className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-surface text-[14px] font-semibold text-primary transition-colors hover:bg-secondary"
               >
                 <Printer size={18} aria-hidden="true" /> Imprimir resumo para o cliente
