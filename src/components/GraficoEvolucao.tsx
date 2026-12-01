@@ -80,6 +80,18 @@ export function GraficoEvolucao({ medicoes }: { medicoes: MedicaoSalva[] }) {
           <p className="mt-4 rounded-lg border border-dashed border-border p-5 text-center text-[13px] text-muted-foreground">
             Nenhuma medição salva tem {indicador.label.toLowerCase()} preenchido ainda.
           </p>
+        ) : pontos.length === 1 ? (
+          <div className="mt-3 flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border px-5 py-8 text-center">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              Primeira medição · {dataLonga(pontos[0]!.data)}
+            </span>
+            <span className="font-display text-[32px] leading-tight text-primary">
+              {formatarValor(pontos[0]!.valor, indicador.unidade)}
+            </span>
+            <span className="text-[12.5px] text-muted-foreground">
+              {indicador.label}. A linha de evolução aparece a partir da segunda medição.
+            </span>
+          </div>
         ) : (
           <>
             <ChartContainer config={config} className="mt-3 aspect-auto h-[220px] w-full">
@@ -92,7 +104,7 @@ export function GraficoEvolucao({ medicoes }: { medicoes: MedicaoSalva[] }) {
                   axisLine={false}
                   tickMargin={8}
                   minTickGap={16}
-                  padding={pontos.length === 1 ? { left: 40, right: 40 } : { left: 8, right: 8 }}
+                  padding={{ left: 8, right: 8 }}
                 />
                 <YAxis
                   width={44}
@@ -128,11 +140,6 @@ export function GraficoEvolucao({ medicoes }: { medicoes: MedicaoSalva[] }) {
                 />
               </LineChart>
             </ChartContainer>
-            {pontos.length === 1 ? (
-              <p className="mt-2 text-center text-[12px] text-muted-foreground">
-                Só há uma medição até agora. Salve a próxima para ver a linha de evolução.
-              </p>
-            ) : null}
           </>
         )}
       </div>
