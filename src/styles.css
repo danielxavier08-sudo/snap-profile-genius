@@ -140,3 +140,21 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Folha "Resumo para o cliente": o restante da página usa print:hidden. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .resumo-impressao {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

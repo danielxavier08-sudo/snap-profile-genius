@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Cabecalho } from "@/components/Cabecalho";
 import { GraficoEvolucao } from "@/components/GraficoEvolucao";
 import { ComparacaoDetalhada, ComparacaoResumo } from "@/components/ComparacaoMedicao";
+import { ResumoImpressao } from "@/components/ResumoImpressao";
 import { formatarValor, indicadores, valorDe } from "@/lib/indicadores";
 import { faixaDeIdade } from "@/lib/bioimpedancia";
 import {
@@ -59,6 +60,19 @@ function Historico() {
   const [nome, setNome] = useState("");
   const [cadencia, setCadencia] = useState("mensal");
   const [salvo, setSalvo] = useState(false);
+  const [paraImprimir, setParaImprimir] = useState<string | null>(null);
+
+  // Abre a impressão depois que a folha da medição escolhida foi renderizada.
+  useEffect(() => {
+    if (!paraImprimir) return;
+    const limpar = () => setParaImprimir(null);
+    window.addEventListener("afterprint", limpar);
+    const t = window.setTimeout(() => window.print(), 50);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("afterprint", limpar);
+    };
+  }, [paraImprimir]);
 
   useEffect(() => {
     if (perfil.data) {
@@ -101,8 +115,12 @@ function Historico() {
     void perfil.refetch();
   };
 
+  const indiceImpressao = paraImprimir ? lista.findIndex((m) => m.id === paraImprimir) : -1;
+  const medicaoImpressao = indiceImpressao >= 0 ? lista[indiceImpressao] : undefined;
+
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
+    <>
+    <div className="min-h-screen bg-background font-sans text-foreground print:hidden">
       <Cabecalho direita={`${lista.length} medições`} />
 
       <main className="mx-auto max-w-[720px] bg-surface px-4 pb-16 sm:my-6 sm:rounded-xl sm:border sm:border-border sm:px-8 sm:shadow-sm">
@@ -216,16 +234,25 @@ function Historico() {
                       <span className="font-display text-[18px] tracking-tight">
                         {formatarData(medicao.medido_em)}
                       </span>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await apagar({ data: { id: medicao.id } });
-                          void medicoes.refetch();
-                        }}
-                        className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground"
-                      >
-                        Apagar
-                      </button>
+                      <div className="flex items-center gap-4">
+                        <button
+                          type="button"
+                          onClick={() => setParaImprimir(medicao.id)}
+                          className="font-mono text-[9px] uppercase tracking-[0.14em] text-primary"
+                        >
+                          Imprimir
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await apagar({ data: { id: medicao.id } });
+                            void medicoes.refetch();
+                          }}
+                          className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground"
+                        >
+                          Apagar
+                        </button>
+                      </div>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-muted-foreground">
                       {indicadores.map((m) => {
@@ -273,5 +300,15 @@ function Historico() {
         </div>
       </main>
     </div>
+    {medicaoImpressao ? (
+      <ResumoImpressao
+        nomeCliente={nome || perfil.data?.nome || null}
+        data={new Date(medicaoImpressao.medido_em)}
+        dados={medicaoImpressao.dados}
+        anterior={lista[indiceImpressao + 1]?.dados ?? null}
+        recomendacoes={medicaoImpressao.recomendacoes ?? []}
+      />
+    ) : null}
+    </>
   );
 }

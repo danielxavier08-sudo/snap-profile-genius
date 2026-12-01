@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, CheckCircle2, ChevronRight, ClipboardPenLine, UserRound } from "lucide-react";
+import { Camera, CheckCircle2, ChevronRight, ClipboardPenLine, Printer, UserRound } from "lucide-react";
 import { Cabecalho } from "@/components/Cabecalho";
+import { ResumoImpressao } from "@/components/ResumoImpressao";
 import { useSessao } from "@/hooks/useSessao";
 import {
   camposBasicos,
@@ -39,6 +40,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { usuario } = useSessao();
   const [perfil, setPerfil] = useState<Perfil>(perfilVazio);
+  const [nomeCliente, setNomeCliente] = useState<string | null>(null);
   const [previa, setPrevia] = useState<string | null>(null);
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -57,6 +59,7 @@ function Index() {
     carregarPerfil()
       .then((p) => {
         if (!ativo || !p) return;
+        setNomeCliente(p.nome ?? null);
         setPerfil((atual) => ({
           ...atual,
           idade: atual.idade ?? p.idade ?? null,
@@ -142,7 +145,8 @@ function Index() {
   };
 
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
+    <>
+    <div className="min-h-screen bg-background font-sans text-foreground print:hidden">
       <Cabecalho direita={`${preenchidos} campos`} />
 
       <main className="mx-auto max-w-[720px] bg-surface px-4 pb-20 sm:my-6 sm:rounded-xl sm:border sm:border-border sm:px-8 sm:shadow-sm">
@@ -493,6 +497,16 @@ function Index() {
 
 
             {!resultado.bloqueadoMenorIdade ? (
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-surface text-[14px] font-semibold text-primary transition-colors hover:bg-secondary"
+              >
+                <Printer size={18} aria-hidden="true" /> Imprimir resumo para o cliente
+              </button>
+            ) : null}
+
+            {!resultado.bloqueadoMenorIdade ? (
               <div className="mt-6 rounded-2xl border border-border bg-surface p-4">
                 <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
                   Etapa 4 · Acompanhamento
@@ -553,5 +567,20 @@ function Index() {
         </div>
       </main>
     </div>
+    {resultado && !resultado.bloqueadoMenorIdade ? (
+      <ResumoImpressao
+        nomeCliente={nomeCliente}
+        data={new Date()}
+        dados={perfil}
+        recomendacoes={resultado.recomendacoes.map((r) => ({
+          nome: r.nome,
+          categoria: r.categoria,
+          prioridade: r.prioridade,
+          motivo: r.motivo,
+          comoUsar: r.comoUsar,
+        }))}
+      />
+    ) : null}
+    </>
   );
 }
