@@ -30,15 +30,19 @@ export class MedicoesRepository {
   }
 
   async salvarPerfil(userId: string, dados: Partial<PerfilSalvo>): Promise<void> {
-    const { error } = await this.supabase.from("perfis").upsert({
+    // Grava só os campos enviados: salvar uma medição (que manda idade/sexo/altura)
+    // não pode apagar o nome nem a cadência do perfil. Campos ausentes usam o
+    // padrão da tabela na primeira gravação e ficam intactos nas seguintes.
+    const registro: Database["public"]["Tables"]["perfis"]["Insert"] = {
       id: userId,
-      nome: dados.nome ?? null,
-      idade: dados.idade ?? null,
-      sexo: dados.sexo ?? "feminino",
-      altura: dados.altura ?? null,
-      cadencia: dados.cadencia ?? "mensal",
       updated_at: new Date().toISOString(),
-    });
+    };
+    if (dados.nome !== undefined) registro.nome = dados.nome;
+    if (dados.idade !== undefined) registro.idade = dados.idade;
+    if (dados.sexo !== undefined) registro.sexo = dados.sexo;
+    if (dados.altura !== undefined) registro.altura = dados.altura;
+    if (dados.cadencia !== undefined) registro.cadencia = dados.cadencia;
+    const { error } = await this.supabase.from("perfis").upsert(registro);
     if (error) throw new Error(error.message);
   }
 
