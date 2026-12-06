@@ -58,13 +58,17 @@ describe("MedicoesRepository", () => {
     assert.equal(perfil, null);
   });
 
-  it("salvarPerfil preenche valores padrão (sexo feminino, cadência mensal) quando não informados", async () => {
+  it("salvarPerfil grava só os campos enviados (salvar medição não apaga nome nem cadência)", async () => {
+    // Arrange: salvar uma medição manda só idade, sexo e altura
     const { cliente, chamadas } = criarSupabaseFalso({});
-    await new MedicoesRepository(cliente).salvarPerfil("u1", { nome: "Maria Teste" });
+    // Act
+    await new MedicoesRepository(cliente).salvarPerfil("u1", { idade: 40, sexo: "masculino", altura: 175 });
+    // Assert
     const linha = chamadas.find((c) => c.metodo === "upsert")?.args[0] as Record<string, unknown>;
-    assert.equal(linha["sexo"], "feminino");
-    assert.equal(linha["cadencia"], "mensal");
     assert.equal(linha["id"], "u1");
+    assert.equal(linha["idade"], 40);
+    assert.equal("nome" in linha, false);
+    assert.equal("cadencia" in linha, false);
   });
 
   it("erro do banco vira exceção com a mensagem original", async () => {
