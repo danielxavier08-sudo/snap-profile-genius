@@ -524,7 +524,7 @@ const acima = (v: number | null, max: number | null) => v !== null && max !== nu
 const num = (v: number | null) => (v === null ? "-" : String(v));
 
 export function faixaDeIdade(idade: number | null): string | null {
-  if (idade === null) return null;
+  if (idade === null || !Number.isFinite(idade)) return null;
   if (idade < 30) return "18–29 anos";
   if (idade < 45) return "30–44 anos";
   if (idade < 60) return "45–59 anos";

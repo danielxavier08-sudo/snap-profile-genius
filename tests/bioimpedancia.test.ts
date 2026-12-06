@@ -16,6 +16,10 @@ describe("faixaDeIdade: escolhe a estratégia de recomendação pela idade", () 
     assert.equal(faixa, null);
   });
 
+  it("idade inválida (NaN, ex.: texto digitado no campo) não escolhe faixa (retorna null)", () => {
+    assert.equal(faixaDeIdade(Number("abc")), null);
+  });
+
   it("idade comum de adulto jovem (25) cai em 18–29 anos", () => {
     assert.equal(faixaDeIdade(25), "18–29 anos");
   });
