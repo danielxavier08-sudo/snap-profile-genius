@@ -90,7 +90,7 @@ export type Produto = {
 };
 
 export const produtos = {
-  spirulina: {
+  cromo: {
     nome: "Picolinato de Cromo",
     categoria: "Controle de peso / metabolismo",
     comoAge:
@@ -540,7 +540,7 @@ function bmrPrevisto(p: Perfil): number | null {
 
 function alternativasPara(produto: Produto, p: Perfil): Alternativa[] {
   const opcoes: Record<string, Alternativa[]> = {
-    [produtos.spirulina.nome]: [
+    [produtos.cromo.nome]: [
       { nome: produtos.picolinatoCromo.nome, quandoEscolher: "se prefere cápsulas sem fibra; o efeito no peso é modesto e não substitui alimentação" },
       { nome: produtos.psyllium.nome, quandoEscolher: "se a prioridade também é intestino preso e você consegue beber bastante água" },
       { nome: produtos.psylax.nome, quandoEscolher: "outra apresentação de Plantago ovata; escolha uma fibra, não as duas juntas" },
@@ -802,7 +802,7 @@ export function recomendar(p: Perfil): Resultado {
     );
     if (!baixoPeso) {
       add(
-        produtos.spirulina,
+        produtos.cromo,
         1,
         `Gordura em ${num(p.gorduraPerc)}%, acima da faixa normal`,
         "O cromo participa do metabolismo de carboidratos, proteínas e gorduras. Seu efeito costuma ser modesto: alimentação, sono e atividade física continuam sendo os principais fatores para reduzir gordura.",
@@ -837,7 +837,7 @@ export function recomendar(p: Perfil): Resultado {
       );
       if (!baixoPeso) {
         add(
-          produtos.spirulina,
+          produtos.cromo,
           1,
           `Gordura visceral em nível ${p.visceral}`,
           "A redução da gordura visceral depende principalmente de alimentação, sono e atividade física. O cromo pode ser um apoio modesto ao metabolismo, mas não age sozinho.",
