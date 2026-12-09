@@ -1,0 +1,18 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # O projeto usa bun.lock (não package-lock.json), então a instalação
+      # equivalente ao "npm ci" é o bun install com o lockfile congelado.
+      - run: bun install --frozen-lockfile
+      - run: npm test
