@@ -11,7 +11,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Node 22: a flag --experimental-transform-types usada pelo npm test não existe no 20.
+          node-version: 22
       # O projeto usa bun.lock (não package-lock.json), então a instalação
       # equivalente ao "npm ci" é o bun install com o lockfile congelado.
       - run: bun install --frozen-lockfile
